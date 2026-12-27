@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="Escucha en Nextbox">
+<meta property="og:description" content="Abre esta selección de música en Nextbox para Android.">
+<title>Escucha en Nextbox</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 12% 5%,#3e325f,transparent 62%),radial-gradient(ellipse at 93% 96%,#143038,transparent 55%),#100f18;color:white;font:16px system-ui}
+main{width:min(91vw,400px);margin:28px 0;padding:26px;border-radius:32px;background:linear-gradient(150deg,#ffffff12,#ffffff04),#17162092;border:1px solid #ffffff24;box-shadow:0 18px 60px #07061654}
+header{display:flex;align-items:center;gap:8px;font-size:21px;letter-spacing:-.8px;font-weight:770}
+svg{width:37px}h1{font-size:clamp(26px,7vw,33px);line-height:1.06;letter-spacing:-1px;margin:22px 0 9px;overflow-wrap:anywhere;text-wrap:balance}
+a{display:block;color:#171426;border-radius:28px;padding:15px;margin:24px 0 15px;background:#d4bbff;font-weight:700;text-decoration:none;text-align:center}
+small,p{color:#d2cddd;line-height:1.5}p{margin:0;overflow-wrap:anywhere}
+ol{list-style:none;padding:0;margin:18px 0}li{padding:10px 0;border-top:1px solid #ffffff17}li>*{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+small{display:block}#note{margin-top:15px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#5aefcf"/><path fill="#16122b" d="M-31-8L-27-34L-11-20Q0-24 11-20L27-34L31-8L33 8Q33 32 0 35Q-33 32-33 8Z"/><path stroke="#5aefcf" stroke-width="10" stroke-linecap="round" d="M-14 0l2 10M14 0l-2 10"/></svg>Nextbox</header>
+<h1 id="title">Música compartida</h1>
+<p id="hint">Abre el enlace completo que te enviaron.</p>
+<ol hidden id="tracks"></ol>
+<a hidden id="go">Abrir en Nextbox</a>
+<small id="note">Si tienes Nextbox para Android, también puedes pegar el enlace original en Buscar dentro de la aplicación.</small>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+async function preview(id){
+ const bytes=Uint8Array.from(atob(id.slice(3).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ let size=0,text='';
+ while(true){
+  const {done,value}=await reader.read();
+  if(done)break;
+  size+=value.length;
+  if(size>240000){await reader.cancel();throw Error()}
+  text+=decoder.decode(value,{stream:true})
+ }
+ const data=JSON.parse(text+decoder.decode());
+ if(!Array.isArray(data.tracks)||!data.tracks.length||data.tracks.length>1000)throw Error();
+ const clean=s=>typeof s==='string'?s.slice(0,180).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' '):'';
+ const list=data.tracks,first=list[0];
+ el('title').textContent=clean(data.name)||clean(first.title)||'Música compartida';
+ el('hint').textContent=data.playlist?'Playlist · '+list.length+(list.length===1?' canción':' canciones'):clean(first.artist);
+ if(data.playlist){
+  for(const song of list.slice(0,4)){
+   const row=document.createElement('li'),name=document.createElement('b'),artist=document.createElement('small');
+   name.textContent=clean(song.title);artist.textContent=clean(song.artist);row.append(name,artist);el('tracks').append(row)
+  }
+  el('tracks').hidden=false
+ }
+}
+const key=location.hash.slice(1);
+if(/^v1_[a-zA-Z0-9_-]{8,1897}$/.test(key)){
+ el('hint').textContent='Te han compartido música.';
+ const go=el('go');
+ go.href='intent://open/'+key+'#Intent;scheme=nextbox;package=io.github.boxhibi.nyxbox;end';
+ go.hidden=false;
+ if(typeof DecompressionStream==='function')preview(key).catch(()=>{
+  el('title').textContent='Enlace incompleto';
+  el('hint').textContent='Pide a quien te lo envió que vuelva a copiarlo.';
+  go.hidden=true
+ })
+}
+</script>
+</body>
+</html>
