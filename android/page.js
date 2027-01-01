@@ -61,3 +61,11 @@ function revealEditions() {
 }
 window.addEventListener('hashchange', revealEditions)
 revealEditions()
+
+// Keep downloads independent of JavaScript and of the version badge.
+fetch('/news/feed.json',{cache:'no-cache'})
+ .then(response=>response.ok?response.json():null)
+ .then(feed=>{
+  const version=feed?.release?.version, badge=$('#androidVersion')
+  if(badge&&typeof version==='string'&&/^\d+\.\d+\.\d+$/.test(version))badge.textContent='Nextbox '+version
+ }).catch(()=>{})
