@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05090b">
+<meta name="description" content="Conoce Nextbox para Android. Descubre música con DJ Hibi, lleva tus playlists y controla la reproducción de tu PC.">
+<title>Nextbox para Android · Tu música va contigo</title>
+<link rel="icon" href="nextbox.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="android" viewBox="0 0 24 24"><path d="M7.2 8.6 5.1 5m11.7 3.6L19 5"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1 18a11 11 0 0 1 22 0ZM6 13.9a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0-2.3 0Zm9.7 0a1.15 1.15 0 1 0 2.3 0 1.15 1.15 0 1 0-2.3 0Z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M2 10v4M7 5v14m5-17v20m5-15v10m5-8v6"/></symbol>
+<symbol id="pc" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 19h2"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C7 17 2 13 2 8a5.6 5.6 0 0 1 10-3A5.6 5.6 0 0 1 22 8c0 5-5 9-10 13Z"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5v14l10-7Z"/><path d="M18 5v14" stroke-width="2.6"/></symbol>
+<symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 5-3h2m-3-3 3 3-3 3"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="m15 3 3 3-3 3M3 13V9q0-3 4-3h11m3 5v4q0 3-4 3H6m3-3-3 3 3 3"/></symbol>
+</svg>
+<main>
+<section class="hero" id="inicio">
+<header class="wrap">
+<a class="brand" href="#inicio"><img src="nextbox.svg" alt="" width="36" height="36">Nextbox</a>
+<nav id="nav"><a href="#inicio" aria-current="location">Inicio</a><a href="#funciones">Funciones</a><a href="#connect">Connect</a><a href="#ayuda">Ayuda</a></nav>
+<a href="https://box-hibi.github.io/Nextbox/" target="_blank" rel="noopener" class="desktop"><svg><use href="#pc"/></svg>Versión para PC <span>↗</span></a>
+<button id="menu" aria-label="Abrir menú" aria-controls="nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<div class="wrap lead">
+<div class="copy">
+<div class="mini"><svg><use href="#android"/></svg> Para Android</div>
+<h1>Nextbox</h1>
+<h2>Tu música va contigo.</h2>
+<p>Descubre canciones con DJ Hibi, sigue la letra y lleva tus playlists incluso sin conexión.</p>
+<div class="actions"><a class="pill" href="https://github.com/Box-Hibi/box-hibi.github.io/releases/download/v2.1.0/Nextbox.apk" download="Nextbox.apk"><svg><use href="#down"/></svg>Descargar APK</a><a href="#funciones" class="link">Ver la app <svg><use href="#arrow"/></svg></a></div>
+<small>Android 8.0 o superior <b>·</b> Nextbox 2.1.0</small>
+</div>
+<div class="art">
+<div class="headset"></div>
+<a class="handset" href="#funciones" aria-label="Explorar el reproductor de Nextbox">
+<div class="screen" aria-hidden="true">
+<div class="status"><span>9:41</span><i></i><span>◢ ︎ <b></b></span></div>
+<div class="playerhead"><svg><use href="#next"/></svg><b>EN REPRODUCCIÓN</b><strong>•••</strong></div>
+<div class="album"></div>
+<div class="song"><div><strong>Luces de la ciudad</strong><span>Sesiones Nextbox</span></div><svg><use href="#heart"/></svg></div>
+<div class="progress"></div><div class="times"><span>1:24</span><span>3:42</span></div>
+<div class="controls"><svg><use href="#mix"/></svg><svg class="back"><use href="#skip"/></svg><b></b><svg><use href="#skip"/></svg><svg><use href="#repeat"/></svg></div>
+<div class="playerfoot"><svg><use href="#bars"/></svg> A continuación <svg><use href="#next"/></svg></div>
+<i class="homebar"></i>
+</div></a>
+</div>
+</div>
+<div class="wrap base"><a href="#funciones" class="explore"><svg><use href="#arrow"/></svg> Explorar</a>
+<div class="themes" role="group" aria-label="Color de ambiente"><span><svg><use href="#bars"/></svg> Ambiente</span>
+<button style="--c:#55e7d3" data-tint="0" aria-label="Turquesa" aria-pressed="true"></button><button style="--c:#c49cff" data-tint="1" aria-label="Violeta" aria-pressed="false"></button><button style="--c:#f5ae69" data-tint="2" aria-label="Ámbar" aria-pressed="false"></button></div>
+</div>
+</section>
+<section class="features" id="funciones">
+<div class="wrap showcase">
+<div class="info"><div class="mini"><svg><use href="#phone"/></svg> En tu teléfono</div>
+<h2>Escucha <em>a tu manera.</em></h2>
+<div class="choices" role="group" aria-label="Explorar funciones">
+<button aria-pressed="true" data-slide="0">DJ Hibi <svg><use href="#next"/></svg></button>
+<button aria-pressed="false" data-slide="1">Letras <svg><use href="#next"/></svg></button>
+<button aria-pressed="false" data-slide="2">Modo juego <svg><use href="#next"/></svg></button>
+<button aria-pressed="false" data-slide="3">Descargas <svg><use href="#next"/></svg></button>
+</div>
+<p id="desc" aria-live="polite">Pídele un artista a Hibi y deja que elija lo que suena después. Su radio intercala canciones con breves presentaciones.</p>
+</div>
+<div class="gallery">
+<div id="slides" aria-label="Vistas ilustrativas de la aplicación">
+<div class="slide dj"><img src="duo-dj.webp" alt="Ilustración de las DJ de Nextbox en la consola"><b>DJ Hibi</b></div>
+<div class="slide words" hidden><span>La noche se enciende</span><strong>al otro lado del mar</strong><span>y la ciudad despierta.</span></div>
+<div class="slide game" hidden><div class="floating"><i></i><div><b>Luces de la ciudad</b><small>Sesiones Nextbox</small></div><svg class="back"><use href="#skip"/></svg><strong>Ⅱ</strong><svg><use href="#skip"/></svg></div></div>
+<div class="slide offline" hidden><div><svg><use href="#down"/></svg><b>Descargas</b></div><div><i></i>Luces de la ciudad<span>✓</span></div><div><i></i>Órbita<span>✓</span></div><div><i></i>En movimiento<span>✓</span></div></div>
+</div>
+<div class="arrows"><button class="round" id="prev" aria-label="Anterior"><svg class="back"><use href="#next"/></svg></button><span id="count">01 / 04</span><button class="round" id="forward" aria-label="Siguiente"><svg><use href="#next"/></svg></button></div>
+</div></div></section>
+<section id="connect" class="connect"><div class="wrap">
+<div class="visual"><img src="nextbox-pc.webp" loading="lazy" alt="Nextbox para Windows con la cola de reproducción a la derecha"><div class="remote"><img src="nextbox.svg" alt=""><svg><use href="#bars"/></svg><b>Nextbox PC</b></div></div>
+<div><div class="mini"><svg><use href="#pc"/></svg> Control remoto</div><h2>Nextbox <em>Connect</em></h2><p>El sonido sale de la PC. Desde tu teléfono puedes cambiar de canción, ajustar el volumen y organizar la cola.</p>
+<button class="link" id="pair">Cómo vincular mi teléfono <svg><use href="#arrow"/></svg></button></div>
+</div></section>
+<section id="ayuda" class="help"><div class="wrap">
+<div><h2>¿Alguna <em>duda?</em></h2><a class="link" href="https://discord.gg/4eFGkYukW4" rel="noopener" target="_blank">Comunidad de Discord ↗</a></div>
+<div class="questions">
+<details><summary>¿Cómo consigo el APK?<svg><use href="#plus"/></svg></summary><p>Pulsa <a href="https://github.com/Box-Hibi/box-hibi.github.io/releases/download/v2.1.0/Nextbox.apk" download="Nextbox.apk"><u>Descargar APK</u></a> y abre Nextbox.apk en tu teléfono. Si Android te lo pide, permite la instalación desde tu navegador. Para actualizar la edición oficial, instala el APK sin borrar la aplicación anterior. La edición de prueba se mantiene aparte.</p></details>
+<details><summary>¿Funciona sin internet?<svg><use href="#plus"/></svg></summary><p>Puedes escuchar tus archivos locales y las canciones guardadas en Descargas. El catálogo y las recomendaciones en línea necesitan conexión.</p></details>
+<details><summary>¿Puedo usar Nextbox mientras juego?<svg><use href="#plus"/></svg></summary><p>Sí. Activa los controles flotantes y concede el permiso para mostrarlos sobre otras aplicaciones. Puedes mover la burbuja, ajustar el volumen y ocultarla con dos toques sin salir del juego.</p></details>
+<details><summary>¿Se sincronizan mis bibliotecas?<svg><use href="#plus"/></svg></summary><p>Tu biblioteca, tus listas y tus ajustes se guardan en cada dispositivo. Connect te permite controlar la sesión de la PC sin mezclar tus favoritos ni tu historial.</p></details>
+</div></div></section>
+</main>
+<footer><div class="wrap"><a href="#inicio" class="brand"><img src="nextbox.svg" alt="" width="32" height="32">Nextbox</a><span>© 2026 Box-Hibi</span><a href="#inicio">Volver arriba ↑</a></div></footer>
+<dialog id="modal" aria-labelledby="title"><button class="round" id="close" aria-label="Cerrar"><svg><use href="#plus"/></svg></button><div id="label" class="mini"></div><h2 id="title"></h2><div id="body"></div><button class="pill" id="done">Entendido</button></dialog>
+<script src="page.js"></script>
+</body></html>

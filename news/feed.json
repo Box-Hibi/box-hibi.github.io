@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "1798770211000",
+      "date": "2026-12-31",
+      "title": "Nextbox 2.1.0 para Android",
+      "body": "Controla tu PC con Nextbox Connect. Ahora puedes ver las portadas en la cola, buscar artistas con fotos y ocultar la burbuja flotante con dos toques."
+    }
+  ],
+  "release": {
+    "version": "2.1.0",
+    "code": 52,
+    "sha256": "ca0346d34eceba1b6e332b0a8e38dfd9cf3d32ff2ea4b3d2e3cd906e5558795d",
+    "patch": false
+  }
+}
