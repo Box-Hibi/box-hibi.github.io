@@ -1,0 +1,37 @@
+name: Publicar la actualización oficial de Nextbox para Android 2.1.1
+on:
+  push:
+    branches: [distribution/android-2.1.1]
+    paths: [.github/workflows/mirror-android.yml]
+permissions:
+  contents: write
+jobs:
+  mirror:
+    if: github.repository == 'Box-Hibi/box-hibi.github.io' && github.actor == 'Box-Hibi' && github.triggering_actor == 'Box-Hibi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APK_SHA256: cb46900ba087a7cd4bd9400fa79aca317eab837fe9a3017430191c83e619a90e
+    steps:
+      - name: Validar la descarga original, la firma y el nombre en Android
+        run: |
+          set -euo pipefail
+          curl --fail -sSL --retry 5 --retry-all-errors -o Nextbox.apk https://github.com/Box-Hibi/NextBox-android/releases/download/v2.1.1/Nextbox.apk
+          echo "$APK_SHA256  Nextbox.apk" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$sdk/apksigner" verify --print-certs Nextbox.apk > cert
+          grep -F 'certificate SHA-256 digest: 896ee7ef23fb3eada6705c6d23ac1c67a95f0981bcbe963aa8d2283667536218' cert
+          "$sdk/aapt" dump badging Nextbox.apk > info
+          grep -F "package: name='io.github.boxhibi.nyxbox' versionCode='53' versionName='2.1.1'" info
+          grep -Fx "application-label:'Nextbox'" info
+          grep -E "^launchable-activity: .*label='Nextbox'" info
+      - name: Actualizar el canal de descarga y verificar el APK público
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v2.1.1 Nextbox.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title 'Nextbox para Android · 2.1.1' --notes 'El ícono oficial se llama Nextbox. Actualiza la versión 2.1.0 sin desinstalar. Si tienes también Nextbox Prueba, usa Abrir Nextbox en la web de Android para iniciar la edición oficial.'
+          curl --fail -sSL --retry 5 --retry-all-errors -o public.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.1.1/Nextbox.apk"
+          echo "$APK_SHA256  public.apk" | sha256sum -c -
