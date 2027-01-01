@@ -1,0 +1,53 @@
+name: Verificar descargas de Nextbox sin sesión iniciada
+on:
+  push:
+    branches: [quality/nextbox-2.1.1]
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Comprobar la página pública y el instalador de Android
+        run: |
+          set -euo pipefail
+          for attempt in {1..32}; do
+            if curl -fsSL https://box-hibi.github.io/android/ -o android.html && grep -Fq 'v2.1.1/Nextbox.apk' android.html &&
+              curl -fsSL https://box-hibi.github.io/Nextbox/ -o desktop.html && grep -Fq 'https://box-hibi.github.io/android/' desktop.html; then break; fi
+            sleep 6
+          done
+          grep -Fq 'https://box-hibi.github.io/android/' desktop.html
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/Box-Hibi/box-hibi.github.io/main/news/feed.json -o feed.json
+          for attempt in {1..20}; do
+            if cmp -s feed.json news/feed.json; then break; fi
+            sleep 8
+            curl -fsSL --retry 3 https://raw.githubusercontent.com/Box-Hibi/box-hibi.github.io/main/news/feed.json -o feed.json
+          done
+          cmp feed.json news/feed.json
+          url="$(python -c 'import re;print(re.search(r"href=\"(https://[^\"]+/Nextbox.apk)\"",open("android.html").read())[1])')"
+          test "$url" = "https://github.com/Box-Hibi/box-hibi.github.io/releases/download/v2.1.1/Nextbox.apk"
+          curl -fsSL --retry 3 "$url" -o Nextbox.apk
+          echo "$(jq -r .release.sha256 feed.json)  Nextbox.apk" | sha256sum -c -
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$sdk/apksigner" verify --print-certs Nextbox.apk
+          "$sdk/aapt" dump badging Nextbox.apk > info
+          grep "^package: name='io.github.boxhibi.nyxbox' versionCode='53' versionName='2.1.1'" info
+          grep "^application-label:'Nextbox'" info
+          grep -E "^launchable-activity: .*label='Nextbox'" info
+      - name: Comparar las etiquetas de la versión pública anterior
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/Box-Hibi/box-hibi.github.io/releases/download/v2.1.0/Nextbox.apk -o previous.apk
+          echo 'ca0346d34eceba1b6e332b0a8e38dfd9cf3d32ff2ea4b3d2e3cd906e5558795d  previous.apk' | sha256sum -c -
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$sdk/aapt" dump badging previous.apk > previous.info
+          grep -E "^package: name=|^launchable-activity: |^application-label(:|-es)" previous.info
+          if grep -F 'Nextbox Prueba' previous.info; then echo 'Se detectó la etiqueta previa'; fi
+      - name: Probar ambos sitios en tres tamaños de pantalla
+        run: |
+          python -m pip install -q playwright
+          python verify-site.py public-site/android web
