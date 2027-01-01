@@ -1,6 +1,12 @@
 {
   "items": [
     {
+      "id": "1798771485000",
+      "date": "2026-12-31",
+      "title": "Nextbox 2.1.1 para Android",
+      "body": "Actualiza sin desinstalar. El ícono oficial se llama Nextbox. Si también ves Nextbox Prueba, esa edición conserva sus datos por separado."
+    },
+    {
       "id": "1798770211000",
       "date": "2026-12-31",
       "title": "Nextbox 2.1.0 para Android",
@@ -8,9 +14,13 @@
     }
   ],
   "release": {
-    "version": "2.1.0",
-    "code": 52,
-    "sha256": "ca0346d34eceba1b6e332b0a8e38dfd9cf3d32ff2ea4b3d2e3cd906e5558795d",
-    "patch": false
+    "version": "2.1.1",
+    "code": 53,
+    "sha256": "cb46900ba087a7cd4bd9400fa79aca317eab837fe9a3017430191c83e619a90e",
+    "patch": true,
+    "notes": [
+      "La aplicación y su ícono se llaman Nextbox.",
+      "En Android, pulsa Abrir Nextbox en la página de descarga para acceder a la edición oficial aunque tengas instalada la de prueba."
+    ]
   }
 }

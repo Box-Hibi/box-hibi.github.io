@@ -48,3 +48,16 @@ $('#pair').onclick=()=>{
 }
 $('#close').onclick=$('#done').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
+
+// Only target the official package when both editions are installed.
+if (/Android/i.test(navigator.userAgent)) {
+ const openApp = $('#openNextbox')
+ openApp.href = 'intent://launch#Intent;scheme=nextbox;package=io.github.boxhibi.nyxbox;S.browser_fallback_url=' +
+  encodeURIComponent('https://box-hibi.github.io/android/#ediciones') + ';end'
+ openApp.querySelector('span').textContent = 'Abrir Nextbox'
+}
+function revealEditions() {
+ if (location.hash === '#ediciones') $('#ediciones').open = true
+}
+window.addEventListener('hashchange', revealEditions)
+revealEditions()
