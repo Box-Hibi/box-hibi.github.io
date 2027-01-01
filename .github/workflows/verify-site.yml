@@ -1,0 +1,38 @@
+name: Verificar descargas de Nextbox sin sesión iniciada
+on:
+  push:
+    branches: [quality/nextbox-2.1.0]
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Comprobar la página pública y el instalador de Android
+        run: |
+          set -euo pipefail
+          for attempt in {1..32}; do
+            if curl -fsSL https://box-hibi.github.io/android/ -o android.html && grep -Fq 'v2.1.0/Nextbox.apk' android.html &&
+              curl -fsSL https://box-hibi.github.io/Nextbox/ -o desktop.html && grep -Fq 'https://box-hibi.github.io/android/' desktop.html; then break; fi
+            sleep 6
+          done
+          grep -Fq 'https://box-hibi.github.io/android/' desktop.html
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/Box-Hibi/box-hibi.github.io/main/news/feed.json -o feed.json
+          cmp feed.json news/feed.json
+          url="$(python -c 'import re;print(re.search(r"href=\"(https://[^\"]+/Nextbox.apk)\"",open("android.html").read())[1])')"
+          test "$url" = "https://github.com/Box-Hibi/box-hibi.github.io/releases/download/v2.1.0/Nextbox.apk"
+          curl -fsSL --retry 3 "$url" -o Nextbox.apk
+          echo "$(jq -r .release.sha256 feed.json)  Nextbox.apk" | sha256sum -c -
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$sdk/apksigner" verify --print-certs Nextbox.apk
+          "$sdk/aapt" dump badging Nextbox.apk > info
+          grep "^package: name='io.github.boxhibi.nyxbox' versionCode='52' versionName='2.1.0'" info
+          grep "^application-label:'Nextbox'" info
+      - name: Probar ambos sitios en tres tamaños de pantalla
+        run: |
+          python -m pip install -q playwright
+          python verify-site.py public-site/android web
