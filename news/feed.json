@@ -14,13 +14,14 @@
     }
   ],
   "release": {
-    "version": "2.1.1",
-    "code": 53,
-    "sha256": "cb46900ba087a7cd4bd9400fa79aca317eab837fe9a3017430191c83e619a90e",
-    "patch": true,
+    "version": "2.2.0",
+    "code": 54,
+    "sha256": "b53990137cac52db999a10d9aadc0d1ca91e622cde48bec15862a5c227c4b29e",
+    "patch": false,
     "notes": [
-      "La aplicación y su ícono se llaman Nextbox.",
-      "En Android, pulsa Abrir Nextbox en la página de descarga para acceder a la edición oficial aunque tengas instalada la de prueba."
+      "NextUI 2 permite instalar y actualizar diseños compatibles desde Perfil → Nextbox Store.",
+      "Prisma incluye un dial semicircular. Litoral combina un tocadiscos con portadas panorámicas.",
+      "Los diseños instalados funcionan sin conexión. Puedes volver a la versión anterior desde su ficha."
     ]
   }
 }
