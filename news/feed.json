@@ -1,6 +1,13 @@
 {
   "items": [
     {
+      "id": "1798827862592",
+      "date": "2027-01-01",
+      "releaseCode": 55,
+      "title": "Nextbox 2.2.1 para Android",
+      "body": "Este parche mejora la vinculación con Discord y añade Instalar a los próximos avisos. Instala el APK sobre la versión oficial sin desinstalar. Si Chrome muestra una advertencia de seguridad, cierra la página."
+    },
+    {
       "id": "1798771485000",
       "date": "2026-12-31",
       "title": "Nextbox 2.1.1 para Android",
@@ -14,14 +21,14 @@
     }
   ],
   "release": {
-    "version": "2.2.0",
-    "code": 54,
-    "sha256": "b53990137cac52db999a10d9aadc0d1ca91e622cde48bec15862a5c227c4b29e",
-    "patch": false,
+    "version": "2.2.1",
+    "code": 55,
+    "patch": true,
+    "sha256": "2019d5747513439bd843d4cbbcf403436f69519739857f278e7153f8f595c169",
     "notes": [
-      "NextUI 2 permite instalar y actualizar diseños compatibles desde Perfil → Nextbox Store.",
-      "Prisma incluye un dial semicircular. Litoral combina un tocadiscos con portadas panorámicas.",
-      "Los diseños instalados funcionan sin conexión. Puedes volver a la versión anterior desde su ficha."
+      "Discord puede volver a Nextbox mediante un enlace verificado de Android.",
+      "El botón Instalar de los próximos avisos descarga y comprueba la APK. Android te pedirá confirmar la instalación.",
+      "Si Android pide permiso para instalar desde Nextbox, vuelve a la aplicación después de concederlo."
     ]
   }
 }
