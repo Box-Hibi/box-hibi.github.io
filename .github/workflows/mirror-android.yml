@@ -1,0 +1,63 @@
+name: Publicar la actualización oficial de Nextbox para Android 2.2.0
+on:
+  push:
+    branches: [distribution/android-2.2.0]
+    paths: [.github/workflows/mirror-android.yml]
+permissions:
+  contents: write
+jobs:
+  mirror:
+    if: github.repository == 'Box-Hibi/box-hibi.github.io' && github.actor == 'Box-Hibi' && github.triggering_actor == 'Box-Hibi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      APK_SHA256: b53990137cac52db999a10d9aadc0d1ca91e622cde48bec15862a5c227c4b29e
+    steps:
+      - name: Validar la descarga original, la firma y el nombre en Android
+        run: |
+          set -euo pipefail
+          curl --fail -sSL --retry 5 --retry-all-errors -o Nextbox.apk https://github.com/Box-Hibi/NextBox-android/releases/download/v2.2.0/Nextbox.apk
+          echo "$APK_SHA256  Nextbox.apk" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          sdk=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$sdk/apksigner" verify --print-certs Nextbox.apk > cert
+          grep -F 'certificate SHA-256 digest: 896ee7ef23fb3eada6705c6d23ac1c67a95f0981bcbe963aa8d2283667536218' cert
+          "$sdk/aapt" dump badging Nextbox.apk > info
+          grep -F "package: name='io.github.boxhibi.nyxbox' versionCode='54' versionName='2.2.0'" info
+          grep -Fx "application-label:'Nextbox'" info
+          grep -E "^launchable-activity: .*label='Nextbox'" info
+          unzip -tq Nextbox.apk assets/engine.js assets/engine.css assets/store.js
+      - name: Verificar el enlace permanente de Android
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-all-errors -o latest.apk https://github.com/Box-Hibi/NextBox-android/releases/latest/download/Nextbox.apk
+          echo "$APK_SHA256  latest.apk" | sha256sum -c -
+      - name: Actualizar el canal de descarga y verificar el APK público
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v2.2.0 Nextbox.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title 'Nextbox para Android · 2.2.0' --notes 'NextUI 2 permite instalar y actualizar diseños desde Nextbox Store sin descargar otra APK para cada diseño compatible. Instala sobre Nextbox oficial para conservar tu biblioteca.'
+          curl --fail -sSL --retry 5 --retry-all-errors -o public.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.2.0/Nextbox.apk"
+          echo "$APK_SHA256  public.apk" | sha256sum -c -
+
+      - name: Comprobar la página pública para Android
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 --retry-all-errors "https://box-hibi.github.io/android/?check=$GITHUB_RUN_ID" -o android-page.html
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=='a' and a.get('download')=='Nextbox.apk':
+                      self.links.append(a['href'])
+          page=Links()
+          page.feed(open('android-page.html').read())
+          print(page.links)
+          assert page.links==['https://github.com/Box-Hibi/NextBox-android/releases/latest/download/Nextbox.apk']*2
+          PY
