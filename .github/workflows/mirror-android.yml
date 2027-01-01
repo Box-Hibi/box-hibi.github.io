@@ -1,0 +1,56 @@
+name: Distribuir el APK firmado de Android 2.1.0
+on:
+  push:
+    branches: [distribution/android-2.1.0]
+    paths: [.github/workflows/mirror-android.yml]
+permissions:
+  contents: write
+jobs:
+  mirror:
+    if: github.repository == 'Box-Hibi/box-hibi.github.io' && github.actor == 'Box-Hibi' && github.triggering_actor == 'Box-Hibi'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APK_SHA256: ca0346d34eceba1b6e332b0a8e38dfd9cf3d32ff2ea4b3d2e3cd906e5558795d
+    steps:
+      - name: Preparar una transferencia de un solo APK
+        run: |
+          set -euo pipefail
+          umask 077
+          openssl req -x509 -newkey rsa:3072 -nodes -keyout "$RUNNER_TEMP/key.pem" -subj "/CN=Nextbox Android $GITHUB_RUN_ID" -days 1 -out recipient.pem
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/recipient-$GITHUB_RUN_ID.pem" \
+            -f branch="$GITHUB_REF_NAME" -f message="Certificado temporal público para recibir el APK" \
+            -f content="$(base64 -w0 recipient.pem)" --silent
+      - name: Comprobar la descarga y su SHA-256
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/key.pem" "$RUNNER_TEMP/url"' EXIT
+          for _ in {1..110}; do
+            if gh api "repos/$GITHUB_REPOSITORY/contents/transfer-$GITHUB_RUN_ID.cms?ref=$GITHUB_REF_NAME" --jq .content 2>/dev/null | base64 -d > transfer.cms; then break; fi
+            sleep 9
+          done
+          openssl cms -decrypt -binary -inform DER -in transfer.cms -recip recipient.pem -inkey "$RUNNER_TEMP/key.pem" -out "$RUNNER_TEMP/url"
+          python3 - <<'PY'
+          import os, pathlib, urllib.parse, urllib.request, shutil, sys
+          url=pathlib.Path(os.environ['RUNNER_TEMP'],'url').read_text()
+          if urllib.parse.urlsplit(url).netloc != 'release-assets.githubusercontent.com' or not url.startswith('https://'):
+              sys.exit('Origen del archivo incorrecto')
+          try:
+              with urllib.request.urlopen(url,timeout=90) as response, open('Nextbox.apk','wb') as out:
+                  if response.geturl()!=url: sys.exit('Redirección inesperada')
+                  shutil.copyfileobj(response,out)
+          except Exception:
+              sys.exit('Descarga fallida')
+          PY
+          echo "$APK_SHA256  Nextbox.apk" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq Nextbox.apk
+      - name: Publicar únicamente el instalador verificado y su suma de comprobación
+        run: |
+          set -euo pipefail
+          gh release create v2.1.0 Nextbox.apk SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title 'Nextbox para Android · 2.1.0' --notes 'Android 8 o posterior. Descarga Nextbox.apk para instalar o actualizar la edición oficial. Incluye Nextbox Connect, nuevos controles flotantes, portadas, mejoras de video y Replay. La edición de prueba se instala por separado.'
+          curl --fail -sSL --retry 5 --retry-all-errors -o public.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.1.0/Nextbox.apk"
+          echo "$APK_SHA256  public.apk" | sha256sum -c -
